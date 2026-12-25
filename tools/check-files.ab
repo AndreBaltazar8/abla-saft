@@ -4,6 +4,7 @@
 // in tools/check-all.sh. Reads each with abla-xml and adds with tools/fixed.ab's own
 // arithmetic, not src/decimal.ab. Exits 1 on any difference.
 import "fixed.ab"
+import "abla/integer"
 import github("AndreBaltazar8/abla-xml")
 import "abla/fs"
 import "abla/io"
@@ -26,16 +27,14 @@ fun amountOf(file: string, parent: XmlElement, name: string): Amount {
 
 fun countOf(file: string, parent: XmlElement, name: string): int {
     val text = parent.childText(name)
-    var n = 0
-    if (text.size == 0) fail("$file: ${parent.name}/$name is empty")
-    for (c in text) {
-        if (c < 48 || c > 57) {
-            fail("$file: ${parent.name}/$name is not a count: '$text'")
-            return -1
-        }
-        n = n * 10 + (c - 48)
+    if (text.size == 0) {
+        fail("$file: ${parent.name}/$name is empty")
+        return 0
     }
-    n
+    val parsed = text.parseDigits()
+    if (parsed != null) return parsed
+    fail("$file: ${parent.name}/$name is not a count: '$text'")
+    -1
 }
 
 fun statusOf(d: XmlElement, name: string): string {

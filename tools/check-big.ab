@@ -3,6 +3,7 @@
 // and quantity of each section) independently of the library, with tools/fixed.ab's own
 // arithmetic, and compares them with what the file says. Exits 1 on any difference.
 import "fixed.ab"
+import "abla/integer"
 import github("AndreBaltazar8/abla-xml")
 import "abla/array"
 import "abla/fs"
@@ -39,16 +40,14 @@ fun inList(value: string, list: array<string>): bool {
 }
 
 fun count(name: string, text: string): int {
-    if (text.size == 0) fail("$name is missing")
-    var n = 0
-    for (c in text) {
-        if (c < 48 || c > 57) {
-            fail("$name is not a count: '$text'")
-            return -1
-        }
-        n = n * 10 + (c - 48)
+    if (text.size == 0) {
+        fail("$name is missing")
+        return 0
     }
-    n
+    val parsed = text.parseDigits()
+    if (parsed != null) return parsed
+    fail("$name is not a count: '$text'")
+    -1
 }
 
 fun amount(name: string, text: string): Amount {

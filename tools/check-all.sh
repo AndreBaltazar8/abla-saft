@@ -45,6 +45,17 @@ for tag in NumberOfEntries TotalDebit TotalCredit NumberOfMovementLines TotalQua
         echo "check-big refuses a changed $tag too"
     fi
 done
+# This invoice has one entry. A wrapping reader would accept the altered count as one.
+sed 's|<NumberOfEntries>1</NumberOfEntries>|<NumberOfEntries>18446744073709551617</NumberOfEntries>|' \
+    tests/golden/invoice-FT.xml > "$mutants/overflow.xml"
+for checker in build/check-files build/check-big; do
+    "$checker" tests/golden/invoice-FT.xml > /dev/null
+    if "$checker" "$mutants/overflow.xml" > "$mutants/overflow.txt"; then
+        echo "FAIL: $checker accepted an overflowing count"
+        exit 1
+    fi
+    grep -F 'is not a count' "$mutants/overflow.txt" > /dev/null
+done
 # A line quantity of a stock movement, which TotalQuantityIssued adds up.
 sed '0,/<Quantity>/s//<Quantity>1/' "$out/valid/movement-GT.xml" > "$mutants/Quantity.xml"
 if build/check-files "$mutants/Quantity.xml" > /dev/null; then
