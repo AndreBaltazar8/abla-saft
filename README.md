@@ -162,7 +162,7 @@ found, which is why it is an error. `saftStreamWriter` takes `maxIssues` and `ma
 
 ```abla
 val made = saftRsaSignerFromPem(path("key.pem").readText(), version = 1)
-val signer = made.signer                   // null on a bad key; made.error says why
+val signer = made.signer ?? return         // made.error explains a bad key
 val s = saftSignInvoice(invoice, signer, previousHash)
 // s.ok, s.hash, s.hashControl, s.message, s.error
 saftPrintedCharacters(invoice.hash)        // positions 1, 11, 21 and 31
