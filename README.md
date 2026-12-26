@@ -13,15 +13,24 @@ by this library has been through AT's validation. See [Not verified](#not-verifi
 ```abla
 import github("AndreBaltazar8/abla-saft")
 import "abla/fs"
+import "abla/io"
 
-fun issue(file: SaftFile, invoice: SaftInvoice, signer: SaftSigner, previousHash: string): bool {
+private fun save(file: Path, contents: string): bool {
+    if (file.writeText(contents)) return true
+    val reason = if (file.info().isDirectory()) "is a directory"
+        else if (!file.parent().info().isDirectory()) "output directory unavailable" else "write failed"
+    eprintln("${file.text}: $reason")
+    false
+}
+
+fun issue(file: SaftFile, var invoice: SaftInvoice, signer: SaftSigner, previousHash: string): bool {
     val signature = saftSignInvoice(invoice, signer, previousHash)   // sets Hash and HashControl
     if (!signature.ok) return false
     val qr = saftQrForInvoice(file, invoice)
     if (!qr.ok) return false
-    path("qr.png").writeText(saftQrImage(qr.message).png)
+    if (!save(path("qr.png"), saftQrImage(qr.message).png)) return false
     val written = saftWrite(file)                                    // refuses a file with errors
-    written.succeeded && path("saft.xml").writeText(written.text)
+    written.succeeded && save(path("saft.xml"), written.text)
 }
 ```
 

@@ -5,6 +5,14 @@ import "abla/fs"
 import "abla/io"
 import "abla/process"
 
+private fun save(file: Path, contents: string): bool {
+    if (file.writeText(contents)) return true
+    val reason = if (file.info().isDirectory()) "is a directory"
+        else if (!file.parent().info().isDirectory()) "output directory unavailable" else "write failed"
+    eprintln("${file.text}: $reason")
+    false
+}
+
 fun main: int {
     val made = saftRsaSignerFromPem(path(processArgument(0)).readText(), 1)
     val signer = made.signer
@@ -44,7 +52,7 @@ fun main: int {
         for (issue in written.issues) eprintln("${issue.path}: ${issue.message}")
         return 1
     }
-    path(dir + "/saft.xml").writeText(written.text)
+    if (!save(path(dir + "/saft.xml"), written.text)) return 1
 
     val qr = saftQrForInvoice(file, invoice)
     if (!qr.ok) {
@@ -52,7 +60,7 @@ fun main: int {
         return 1
     }
     val image = saftQrImage(qr.message)
-    path(dir + "/qr.png").writeText(image.png)
+    if (!save(path(dir + "/qr.png"), image.png)) return 1
     println(saftAtcudPrinted(invoice.atcud))
     println(qr.message)
     0
