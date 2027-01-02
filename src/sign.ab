@@ -3,6 +3,7 @@
 // line, 172 characters. The certificate and key registration with AT are the program
 // producer's; a key made here signs correctly in form and is known to AT only if
 // declared to it.
+import "abla/array"
 import "abla/crypto"
 import "abla/crypto/rsa"
 import "abla/text"
@@ -316,7 +317,7 @@ class ChainWalk(
 
     fun report(): SaftChainReport {
         val out: array<SaftChainProblem> = []
-        for (p in problems) out.append(p)
+        out.appendAll(problems)
         SaftChainReport(out, verified, unsigned, integrated, unverifiable, dropped)
     }
 }

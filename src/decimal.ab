@@ -269,7 +269,7 @@ fun saftDecimalParse(text: string): SaftDecimal? {
     while (at < text.size) {
         val c = text[at]
         if (c == 46 && !seenDot) seenDot = true
-        else if (c >= 48 && c <= 57) {
+        else if (asciiIsDigit(c)) {
             count = count + 1
             if (seenDot) scale = scale + 1
         } else return null

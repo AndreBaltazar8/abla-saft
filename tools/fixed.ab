@@ -1,3 +1,4 @@
+import "abla/text"
 // Amounts for the checks in tools/, with their own few lines of arithmetic: nothing here
 // uses src/decimal.ab, so a mistake in the library under test can't also be in its checker.
 // An amount is whole + frac / 10^10, with 0 <= frac < 10^10 and a whole that may be negative
@@ -56,7 +57,7 @@ fun amountParse(text: string): Amount {
     }
     var whole = 0
     var digits = 0
-    while (i < text.size && text[i] >= 48 && text[i] <= 57) {
+    while (i < text.size && asciiIsDigit(text[i])) {
         whole = whole * 10 + (text[i] - 48)
         digits = digits + 1
         i = i + 1
@@ -68,7 +69,7 @@ fun amountParse(text: string): Amount {
     if (i < text.size && text[i] == 46) {
         i = i + 1
         var seen = 0
-        while (i < text.size && text[i] >= 48 && text[i] <= 57) {
+        while (i < text.size && asciiIsDigit(text[i])) {
             seen = seen + 1
             if (places < fixedPlaces) {
                 fraction = fraction * 10 + (text[i] - 48)
@@ -100,13 +101,13 @@ fun decimalCanonical(text: string): string? {
         i = 1
     }
     val begin = i
-    while (i < text.size && text[i] >= 48 && text[i] <= 57) i = i + 1
+    while (i < text.size && asciiIsDigit(text[i])) i = i + 1
     val whole = text.slice(begin, i)
     var fraction = ""
     if (i < text.size && text[i] == 46) {
         val at = i + 1
         i = at
-        while (i < text.size && text[i] >= 48 && text[i] <= 57) i = i + 1
+        while (i < text.size && asciiIsDigit(text[i])) i = i + 1
         fraction = text.slice(at, i)
     }
     if (i != text.size || whole.size + fraction.size == 0) return null

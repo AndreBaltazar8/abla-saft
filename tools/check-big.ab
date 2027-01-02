@@ -35,8 +35,7 @@ fun kindOf(section: string): Kind? {
 }
 
 fun inList(value: string, list: array<string>): bool {
-    for (e in list) if (e == value) return true
-    false
+    list.contains(value)
 }
 
 fun count(name: string, text: string): int {

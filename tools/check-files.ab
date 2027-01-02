@@ -3,6 +3,7 @@
 // Whether they pass the official XSD, and the files in invalid/ fail it, is build/saft-xsd's,
 // in tools/check-all.sh. Reads each with abla-xml and adds with tools/fixed.ab's own
 // arithmetic, not src/decimal.ab. Exits 1 on any difference.
+import "abla/array"
 import "fixed.ab"
 import "abla/integer"
 import github("AndreBaltazar8/abla-xml")
@@ -43,8 +44,7 @@ fun statusOf(d: XmlElement, name: string): string {
 }
 
 fun inList(value: string, excluded: array<string>): bool {
-    for (e in excluded) if (e == value) return true
-    false
+    excluded.contains(value)
 }
 
 fun checkSection(file: string, sources: XmlElement, name: string, doc: string, status: string, excluded: array<string>): void {

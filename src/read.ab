@@ -1,6 +1,7 @@
 // Reads a file through abla-xml back into the model. Anything the model can't hold is
 // an issue, never silently dropped; accounting tables are named in skippedTables.
 // The reader reports what it read: run saftCheck and saftVerifyChains on the result.
+import "abla/array"
 import github("AndreBaltazar8/abla-xml")
 import "abla/text"
 import "check.ab"
@@ -377,7 +378,7 @@ fun saftRead(source: string, maxBytes: int = 268435456): SaftReadResult {
     }
     val file = SaftFile(r.header(headerElement), r.masterFiles(master), sales, goods, work, receipts, skipped)
     val issues: array<SaftIssue> = []
-    for (issue in r.issues) issues.append(issue)
+    issues.appendAll(r.issues)
     SaftReadResult(file, issues, "")
 }
 
@@ -800,7 +801,7 @@ class SaftStreamReader(
     // Everything found so far, and all of it once saftReadEnd has come.
     fun report(): SaftStreamReport {
         val names: array<string> = []
-        for (name in skipped) names.append(name)
+        names.appendAll(skipped)
         SaftStreamReport(error == "" && check.c.errors == 0, error, check.issues(), check.c.errors, check.c.warnings, check.c.dropped, chain.report(), documents, names)
     }
 }

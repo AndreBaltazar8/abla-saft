@@ -1,6 +1,7 @@
 // The streaming writer gives saftWrite's bytes on every golden and generated file, and the
 // streaming reader finds what saftRead, saftCheck and saftVerifyChains find. A wrong total
 // fails the write, and memory stays within its limits.
+import "abla/array"
 import "../src/saft.ab"
 import github("AndreBaltazar8/abla-xml")
 import "support/samples.ab"
@@ -66,7 +67,7 @@ fun agree(text: string, label: string, key: SaftRsaPublicKey? = null): void {
     val file = whole.file
     if (!expect(file != null, "$label reads: ${whole.error}") || file == null) return
     val expected: array<SaftIssue> = []
-    for (i in whole.issues) expected.append(i)
+    expected.appendAll(whole.issues)
     for (i in saftCheck(file)) expected.append(i)
     val report = readAll(text, SaftStreamReadOptions(key = key))
     expectEqual(report.error, "", "$label: the stream reads")
@@ -331,7 +332,7 @@ fun main: int {
         val file = whole.file
         if (file != null) {
             val expected: array<SaftIssue> = []
-            for (i in whole.issues) expected.append(i)
+            expected.appendAll(whole.issues)
             for (i in saftCheck(file)) expected.append(i)
             val at = broken.size - good.size
             expect(saftHasErrors(expected), "a broken file has errors: size difference $at")

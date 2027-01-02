@@ -28,7 +28,7 @@ fun mutate(data: string, nth: int, find: string, replace: string): string {
 
 fun number(text: string): int {
     var value = 0
-    for (c in text) if (c >= 48 && c <= 57) value = value * 10 + (c - 48)
+    for (c in text) if (asciiIsDigit(c)) value = value * 10 + (c - 48)
     value
 }
 

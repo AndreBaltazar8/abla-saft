@@ -2,6 +2,7 @@
 //   saft-xsd <saftpt1.04_01.xsd> <file.xml>...   [SAFT_XSD_SHOWN=n errors shown per file, 8]
 // For each file, its first errors as "message at path (line n)", then "errors N". Exits 1 when
 // any file is invalid, and 2 when the schema doesn't load or isn't the official one.
+import "abla/text"
 import "../src/xsd/entry.ab"
 import "abla/fs"
 import "abla/io"
@@ -10,7 +11,7 @@ import "abla/process"
 fun shownErrors(): int {
     val text = processEnvironment("SAFT_XSD_SHOWN") ?? ""
     var value = 0
-    for (c in text) if (c >= 48 && c <= 57) value = value * 10 + (c - 48)
+    for (c in text) if (asciiIsDigit(c)) value = value * 10 + (c - 48)
     if (text.size == 0) 8 else value
 }
 
