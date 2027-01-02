@@ -1,4 +1,7 @@
 name = "abla-saft"
 version = "0.3.0"
+description = "SAF-T (PT) billing files: writer, reader, checks, signatures and QR code"
+license = "MPL-2.0"
+compiler = ">=0.2.96"
 entry = "src/saft.ab"
 visibility = "imports"
