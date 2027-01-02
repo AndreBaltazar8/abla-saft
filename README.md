@@ -10,6 +10,27 @@ a program, with a key declared to AT (Portaria 363/2010, articles 3 to 5). No fi
 by this library has been through AT's validation. See [Not verified](#not-verified) and
 [SOURCES.md](SOURCES.md), which says where each rule comes from and whether it was read.
 
+## Start
+
+With [Abla](https://abla.dev) installed, make a project and add the package:
+
+```sh
+ablac new my-app
+cd my-app
+ablac package add AndreBaltazar8/abla-saft
+```
+
+The package has a whole program that issues a signed invoice. Take it as your own, make a
+key to try it with, and run it:
+
+```sh
+sed 's#"../src/saft.ab"#github("AndreBaltazar8/abla-saft")#' .abla/packages/abla-saft/source/examples/invoice.ab > src/main.ab
+openssl genrsa -out key.pem 1024
+ablac run -- key.pem .
+```
+
+It writes `saft.xml` and `qr.png`. The part that issues the document:
+
 ```abla
 import github("AndreBaltazar8/abla-saft")
 import "abla/fs"
@@ -33,8 +54,6 @@ fun issue(file: SaftFile, var invoice: SaftInvoice, signer: SaftSigner, previous
     written.succeeded && save(path("saft.xml"), written.text)
 }
 ```
-
-[examples/invoice.ab](examples/invoice.ab) is a whole program.
 
 ## Money
 
