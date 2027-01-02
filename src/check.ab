@@ -3,6 +3,7 @@
 // that doesn't add up, which the file's Portaria forbids though no XSD can see it.
 // Severity warning is what the Portaria asks and the XSD can't enforce. SOURCES.md says
 // where each comes from. Passing this isn't conformity with AT: it is a program's check.
+import "abla/collections/set"
 import "abla/text"
 import "codes.ab"
 import "decimal.ab"
@@ -285,7 +286,7 @@ class SaftChecker(
     }
 
     fun masterFiles(m: SaftMasterFiles): void {
-        val seen = TextSet()
+        val seen = set<string>()
         for (c in m.customers) {
             val p = "Customer[${c.customerId}]"
             text(p + ".CustomerID", c.customerId, 1, 30)
@@ -300,7 +301,7 @@ class SaftChecker(
             if (c.customerTaxId == saftFinalConsumerTaxId && c.companyName != "Consumidor final")
                 warning("portaria", p + ".CompanyName", "2.2.4 names the generic customer \"Consumidor final\"")
         }
-        val suppliers = TextSet()
+        val suppliers = set<string>()
         for (s in m.suppliers) {
             val p = "Supplier[${s.supplierId}]"
             text(p + ".SupplierID", s.supplierId, 1, 30)
@@ -313,7 +314,7 @@ class SaftChecker(
             for (a in s.shipFromAddresses) address(p + ".ShipFromAddress", a, false)
             indicator(p + ".SelfBillingIndicator", s.selfBillingIndicator)
         }
-        val products = TextSet()
+        val products = set<string>()
         for (q in m.products) {
             val p = "Product[${q.productCode}]"
             oneOf(p + ".ProductType", q.productType, "P S O E I")
