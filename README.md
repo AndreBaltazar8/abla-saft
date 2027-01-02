@@ -20,40 +20,73 @@ cd my-app
 ablac package add AndreBaltazar8/abla-saft
 ```
 
-The package has a whole program that issues a signed invoice. Take it as your own, make a
-key to try it with, and run it:
-
-```sh
-sed 's#"../src/saft.ab"#github("AndreBaltazar8/abla-saft")#' .abla/packages/abla-saft/source/examples/invoice.ab > src/main.ab
-openssl genrsa -out key.pem 1024
-ablac run -- key.pem .
-```
-
-It writes `saft.xml` and `qr.png`. The part that issues the document:
+Replace `src/main.ab` with this program, which issues a signed invoice:
 
 ```abla
 import github("AndreBaltazar8/abla-saft")
 import "abla/fs"
 import "abla/io"
 
-private fun save(file: Path, contents: string): bool {
-    if (file.writeText(contents)) return true
-    val reason = if (file.info().isDirectory()) "is a directory"
-        else if (!file.parent().info().isDirectory()) "output directory unavailable" else "write failed"
-    eprintln("${file.text}: $reason")
-    false
-}
+fun main: int {
+    val made = saftRsaSignerFromPem(path("key.pem").readText(), 1)
+    val signer = made.signer
+    if (signer == null) {
+        eprintln(made.error)
+        return 1
+    }
 
-fun issue(file: SaftFile, var invoice: SaftInvoice, signer: SaftSigner, previousHash: string): bool {
-    val signature = saftSignInvoice(invoice, signer, previousHash)   // sets Hash and HashControl
-    if (!signature.ok) return false
+    val address = SaftAddress("Rua das Flores, 12", "Coimbra", "3000-123", "PT")
+    val header = SaftHeader("599999993", "599999993", "Exemplo, Lda.", address, 2026, "2026-01-01", "2026-12-31", "2026-03-31",
+        "599999993", "Exemplo/Exemplo, Lda.", "1.0")
+    val master = SaftMasterFiles(
+        [SaftCustomer("C1", "500000000", "Cliente, S.A.", address)],
+        array<SaftSupplier>(),
+        [SaftProduct("S", "S1", "Consultoria", "S1")],
+        [SaftTaxEntry("IVA", "PT", "NOR", "Taxa normal", percentage = dec("23"))])
+
+    val lines = [SaftLine(1, "S1", "Consultoria", dec("2"), "H", dec("50.00"), "Consultoria em março",
+        creditAmount = dec("100.00"), tax = SaftTax("IVA", "PT", "NOR", percentage = dec("23")), taxPointDate = "2026-03-14")]
+    val number = "FT 2026/1"
+    // "ABCD1234" stands for the validation code AT gives when the series is communicated.
+    val invoice = SaftInvoice(number, saftAtcud("ABCD1234", number), SaftDocumentStatus("N", "2026-03-14T10:20:30", "ana"), "2026-03-14", "FT",
+        "ana", "2026-03-14T10:20:30", "C1", lines, saftComputeTotals(lines))
+
+    // Sets Hash and HashControl. "" for the first of a series; afterwards, the previous document's Hash.
+    val signature = saftSignInvoice(invoice, signer, "")
+    if (!signature.ok) {
+        eprintln(signature.error)
+        return 1
+    }
+
+    val file = SaftFile(header, master, salesInvoices = saftSalesInvoices([invoice]))
+    val written = saftWrite(file)    // refuses a file with errors
+    if (!written.succeeded) {
+        for (issue in written.issues) eprintln("${issue.path}: ${issue.message}")
+        return 1
+    }
     val qr = saftQrForInvoice(file, invoice)
-    if (!qr.ok) return false
-    if (!save(path("qr.png"), saftQrImage(qr.message).png)) return false
-    val written = saftWrite(file)                                    // refuses a file with errors
-    written.succeeded && save(path("saft.xml"), written.text)
+    if (!qr.ok) {
+        eprintln(qr.error)
+        return 1
+    }
+    if (!path("saft.xml").writeText(written.text) || !path("qr.png").writeText(saftQrImage(qr.message).png)) {
+        eprintln("could not write saft.xml and qr.png")
+        return 1
+    }
+    println(saftAtcudPrinted(invoice.atcud))
+    0
 }
 ```
+
+Make a key to try it with, and run it:
+
+```sh
+openssl genrsa -out key.pem 1024
+ablac run        # ATCUD:ABCD1234-1
+```
+
+It writes `saft.xml` and `qr.png`. [examples/invoice.ab](examples/invoice.ab) does the
+same with the key and the folder as arguments.
 
 ## Money
 
